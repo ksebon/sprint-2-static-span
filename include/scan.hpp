@@ -34,7 +34,7 @@ template <std::size_t I, format_string fmt, fixed_string source, sub_type First,
 consteval std::tuple<First, Rest...> scan_recursive() {
     constexpr std::string_view source_view{source.data, std::size(source.data) - 1};
 
-    static_assert(check_symbol<I, First, fmt>(), "Target type does not match placeholder format specifier");
+    static_assert(check_symbol<I, First, fmt>(), "Type does not match placeholder format specifier");
 
     constexpr auto current_res = parse_input<I, First, fmt, source>();
 

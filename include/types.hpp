@@ -6,8 +6,6 @@
 namespace stdx::details {
 
 // Шаблонный класс, хранящий C-style строку фиксированной длины
-
-// ваш код здесь
 template <std::size_t N>
 struct fixed_string {
 
@@ -32,28 +30,24 @@ struct fixed_string {
     }
 };
 
-// CTAD ??
+// CTAD
 template <std::size_t N>
 fixed_string(const char (&)[N]) -> fixed_string<N>;
 
 // Шаблонный класс, хранящий fixed_string достаточной длины для хранения ошибки парсинга
-
-// ваш код здесь
 template <std::size_t N = 256>
 struct parse_error : fixed_string<N> {
     using fixed_string<N>::fixed_string;
 };
 
-// CTAD ??
+// CTAD
 template <std::size_t N>
 parse_error(const char (&)[N]) -> parse_error<N>;
 
 // Шаблонный класс для хранения результатов парсинга
-
 template <typename... Ts>
 struct scan_result {
-    // ваш код здесь
-    // измените реализацию
+
     std::tuple<Ts...> data{};
 
     constexpr scan_result() = default;

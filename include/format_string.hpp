@@ -9,10 +9,9 @@
 namespace stdx::details {
 
 // Шаблонный класс для хранения форматирующей строчки и ее особенностей
-// ваш код здесь
 template <fixed_string Str>
 class format_string {
-    // ваш код здесь
+
 public:
     consteval format_string() = default;
 
@@ -82,11 +81,8 @@ public:
     }
 
     // Функция для получения позиций плейсхолдеров
-
-    // ваш код здесь
     template <fixed_string str>
-    static consteval auto get_placeholder_positions() {  // сигнатуру тоже нужно изменить
-        // ваш код здесь
+    static consteval auto get_placeholder_positions() {
         constexpr auto result = get_number_placeholders();
         static_assert(result.has_value(), "Invalid format string");
 
@@ -135,13 +131,6 @@ public:
 };
 
 // Пользовательский литерал
-/*
-ваш код здесь
-ваш код здесь operator"" _fs()  сигнатуру также поменяйте
-{
-ваш код здесь
-}
-*/
 template <fixed_string Str>
 consteval auto operator""_fs() {
     return format_string<Str>{};

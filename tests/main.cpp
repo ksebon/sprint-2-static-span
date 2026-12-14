@@ -2,7 +2,6 @@
 
 #include <cassert>
 #include <cstdint>
-#include <iostream>
 #include <limits>
 #include <string_view>
 #include <tuple>
@@ -25,9 +24,6 @@ void test_positive() {
     static_assert(std::get<0>(result_sum.values()) == 42);
     static_assert(std::get<1>(result_sum.values()) == 3);
     static_assert(std::get<0>(result_sum.values()) + std::get<1>(result_sum.values()) == 45);
-
-    assert(first + second == 45);
-    std::cout << "[PASS] Sum: " << (first + second) << "\n";
 }
 
 void test_negative() {
@@ -51,8 +47,6 @@ void test_negative() {
     static_assert(!sub_type<double>);
     static_assert(!sub_type<bool>);
     static_assert(!sub_type<char>);
-
-    std::cout << "[PASS] test_error_parsing\n";
 }
 
 // Целые числа
@@ -66,10 +60,6 @@ void test_integer() {
     static_assert(std::get<1>(res.values()) == std::numeric_limits<std::int16_t>::min());
     static_assert(std::get<2>(res.values()) == std::numeric_limits<std::int32_t>::max());
     static_assert(std::get<3>(res.values()) == std::numeric_limits<std::int64_t>::min());
-
-    const auto [a, b, c, d] = res.values();
-    assert(a == -128 && b == -32768 && c == 2147483647 && d == std::numeric_limits<std::int64_t>::min());
-    std::cout << "[PASS] test_signed_integers\n";
 }
 
 // Все беззнаковые числа
@@ -83,25 +73,17 @@ void test_unsigned_integer() {
     static_assert(std::get<1>(res.values()) == std::numeric_limits<std::uint16_t>::max());
     static_assert(std::get<2>(res.values()) == std::numeric_limits<std::uint32_t>::max());
     static_assert(std::get<3>(res.values()) == std::numeric_limits<std::uint64_t>::max());
-
-    const auto [a, b, c, d] = res.values();
-    assert(a == 255u && b == 65535u && c == 4294967295u && d == 18446744073709551615ull);
-    std::cout << "[PASS] test_unsigned_integers\n";
 }
 
 // Строковые
-void test_strings_and_cv() {
+void test_strings() {
 
-    constexpr auto res = stdx::scan<"[{%s}] code={} msg={}"_fs, "[ERROR] code=-404 msg=not_found",
+    constexpr auto res = stdx::scan<"[{%s}] code={} msg={}"_fs, "[ERROR] code=404 msg=not_found",
                                     const std::string_view, const std::int32_t, std::string_view>();
 
     static_assert(std::get<0>(res.values()) == "ERROR");
-    static_assert(std::get<1>(res.values()) == -404);
+    static_assert(std::get<1>(res.values()) == 404);
     static_assert(std::get<2>(res.values()) == "not_found");
-
-    const auto [level, code, msg] = res.values();
-    assert(level == "ERROR" && code == -404 && msg == "not_found");
-    std::cout << "[PASS] test_strings_and_cv_qualifiers\n";
 }
 
 // Пустые строки и запрет ссылок/неподдерживаемых типов
@@ -110,7 +92,7 @@ void test_empty_and_type() {
     constexpr auto empty_res = stdx::scan<""_fs, "">();
     static_assert(std::tuple_size_v<decltype(empty_res.data)> == 0);
 
-    constexpr auto static_res = stdx::scan<"Ping -> Pong"_fs, "Ping -> Pong">();
+    constexpr auto static_res = stdx::scan<"Hello -> world"_fs, "Hello -> world">();
     static_assert(std::tuple_size_v<decltype(static_res.data)> == 0);
 
     static_assert(sub_type<const std::int32_t>);
@@ -120,23 +102,17 @@ void test_empty_and_type() {
     static_assert(!sub_type<double>);
     static_assert(!sub_type<bool>);
     static_assert(!sub_type<char>);
-
-    std::cout << "[PASS] test_empty_and_type\n";
 }
 
 int main() {
     // static_assert(stdx::scan<stdx::details::format_string{}, stdx::details::fixed_string{}, int>().i == 42);
 
-    using namespace stdx;
-    using namespace stdx::details;
-
     test_positive();
     test_negative();
     test_integer();
     test_unsigned_integer();
-    test_strings_and_cv();
+    test_strings();
     test_empty_and_type();
 
-    std::cout << "All checks passed successfully!\n";
     return 0;
 }

@@ -11,8 +11,6 @@
 namespace stdx::details {
 
 // Шаблонная функция, возвращающая пару позиций в строке с исходными данными, соотвествующих I-ому плейсхолдеру
-// Функция закомментирована, так как еще не реализованы классы, которые она использует
-
 template <int I, format_string fmt, fixed_string source>
 consteval auto get_current_source_for_parsing() {
     static_assert(I >= 0 && I < fmt.number_placeholders, "Invalid placeholder index");
@@ -63,7 +61,6 @@ consteval auto get_current_source_for_parsing() {
 }
 
 // Реализуйте семейство функция parse_value
-
 template <typename T, typename Base>
 constexpr bool is_type = std::same_as<T, Base> || std::same_as<T, const Base> || std::same_as<T, volatile Base> ||
                          std::same_as<T, const volatile Base>;
@@ -117,8 +114,6 @@ constexpr std::expected<T, parse_error<>> parse_value(std::string_view input) no
 }
 
 // Шаблонная функция, выполняющая преобразования исходных данных в конкретный тип на основе I-го плейсхолдера
-
-// здесь ваш код
 template <std::size_t I, typename T, format_string fmt, fixed_string source>
 consteval std::expected<T, parse_error<>> parse_input() {
     static_assert(I < decltype(fmt)::number_placeholders, "Placeholder index out of bounds");
