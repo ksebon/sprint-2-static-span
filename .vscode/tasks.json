@@ -14,8 +14,10 @@
             },
             "hide": false,
             "group": {
-                "kind": "build"
-            }
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
         },
         {
             "label": "GCC: Build Release app",
