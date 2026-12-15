@@ -32,16 +32,15 @@ consteval bool check_symbol() {
 
 template <std::size_t I, format_string fmt, fixed_string source, sub_type First, sub_type... Rest>
 consteval std::tuple<First, Rest...> scan_recursive() {
-    constexpr std::string_view source_view{source.data, std::size(source.data) - 1};
 
     static_assert(check_symbol<I, First, fmt>(), "Type does not match placeholder format specifier");
 
     constexpr auto current_res = parse_input<I, First, fmt, source>();
 
-    // static_assert(current_res.has_value(), "Failed to parse input data");
-    if (!current_res.has_value()) {
+    static_assert(current_res.has_value(), "Failed to parse input data");
+    /*if (!current_res.has_value()) {
         throw current_res.error();
-    }
+    }*/
 
     if constexpr (sizeof...(Rest) == 0) {
         return std::tuple<First>{current_res.value()};

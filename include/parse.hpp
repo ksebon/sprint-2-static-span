@@ -62,8 +62,7 @@ consteval auto get_current_source_for_parsing() {
 
 // Реализуйте семейство функция parse_value
 template <typename T, typename Base>
-constexpr bool is_type = std::same_as<T, Base> || std::same_as<T, const Base> || std::same_as<T, volatile Base> ||
-                         std::same_as<T, const volatile Base>;
+constexpr bool is_type = std::same_as<std::remove_cv_t<T>, Base>;
 
 template <typename T>
 concept sub_type = is_type<T, std::int8_t> || is_type<T, std::int16_t> || is_type<T, std::int32_t> ||
@@ -84,27 +83,13 @@ constexpr std::expected<T, parse_error<>> parse_value(std::string_view input) no
         return std::unexpected(parse_error<>{"Empty input for numeric type"});
     }
 
-    auto result = []() {
-        if constexpr (is_type<T, std::int8_t>) {
-            return std::int8_t{};
-        } else if constexpr (is_type<T, std::int16_t>) {
-            return std::int16_t{};
-        } else if constexpr (is_type<T, std::int32_t>) {
-            return std::int32_t{};
-        } else if constexpr (is_type<T, std::int64_t>) {
-            return std::int64_t{};
-        } else if constexpr (is_type<T, std::uint8_t>) {
-            return std::uint8_t{};
-        } else if constexpr (is_type<T, std::uint16_t>) {
-            return std::uint16_t{};
-        } else if constexpr (is_type<T, std::uint32_t>) {
-            return std::uint32_t{};
-        } else if constexpr (is_type<T, std::uint64_t>) {
-            return std::uint64_t{};
-        }
-    }();
+    std::remove_cv_t<T> result{};
 
     const auto [ptr, ec] = std::from_chars(input.data(), input.data() + input.size(), result);
+
+    if (ec == std::errc::result_out_of_range) {
+        return std::unexpected(parse_error<>{"Numeric value out of range"});
+    }
 
     if (ec != std::errc{} || ptr != input.data() + input.size()) {
         return std::unexpected(parse_error<>{"Failed to parse numeric value"});

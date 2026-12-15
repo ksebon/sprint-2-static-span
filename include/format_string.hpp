@@ -98,6 +98,7 @@ public:
         std::size_t idx = 0;
 
         while (pos < size) {
+
             if (str.data[pos] != '{') {
                 ++pos;
                 continue;
@@ -106,8 +107,8 @@ public:
             const std::size_t start = pos;
             ++pos;
 
-            if (str.data[pos] == '%') {
-                pos += 2;
+            while (pos < size && str.data[pos] != '}') {
+                ++pos;
             }
 
             const std::size_t end = pos;
